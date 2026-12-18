@@ -1,9 +1,25 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "./Icon";
 import { clsx } from "clsx";
+import { createClient } from "@/lib/supabase/client";
+
+/** Cached per page load — whether the signed-in user is an Admin (shows the "ผู้ดูแลระบบ" menu). */
+let adminCache: Promise<boolean> | null = null;
+function checkAdmin(): Promise<boolean> {
+  if (!adminCache) {
+    const supabase = createClient();
+    adminCache = supabase.auth.getSession().then(async ({ data }) => {
+      const uid = data.session?.user.id;
+      if (!uid) return false;
+      const { data: p } = await supabase.from("profiles").select("role, active").eq("id", uid).maybeSingle();
+      return !!p && p.active && p.role === "admin";
+    });
+  }
+  return adminCache;
+}
 
 export function TopAppBar({
   title,
@@ -20,6 +36,15 @@ export function TopAppBar({
 }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    let alive = true;
+    checkAdmin().then((ok) => alive && setIsAdmin(ok));
+    return () => {
+      alive = false;
+    };
+  }, [menuOpen]);
 
   return (
     <>
@@ -97,11 +122,34 @@ export function TopAppBar({
                 onClick={() => setMenuOpen(false)}
               />
               <MenuItem
+                icon="forum"
+                label="Feedback"
+                href="/feedback"
+                onClick={() => setMenuOpen(false)}
+              />
+              <MenuItem
                 icon="person"
                 label="โปรไฟล์"
                 href="/profile"
                 onClick={() => setMenuOpen(false)}
               />
+              {isAdmin && (
+                <>
+                  <p className="px-4 pt-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-outline">ผู้ดูแลระบบ</p>
+                  <MenuItem
+                    icon="inbox"
+                    label="กล่องความเห็น"
+                    href="/admin/feedback"
+                    onClick={() => setMenuOpen(false)}
+                  />
+                  <MenuItem
+                    icon="insights"
+                    label="การใช้งานระบบ"
+                    href="/admin/usage"
+                    onClick={() => setMenuOpen(false)}
+                  />
+                </>
+              )}
             </div>
 
             {/* Logout */}

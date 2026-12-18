@@ -66,6 +66,16 @@ function LoginInner() {
       <div className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-tertiary-fixed-dim/40 blur-3xl" />
 
       <div className="relative z-10 w-full max-w-sm bg-white/80 backdrop-blur-xl rounded-2xl border-l-4 border-primary-container shadow-card p-8">
+        {/* AkeEgg (COMETS Feedback mascot) waving from the card edge */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/mascot/wave.webp"
+          alt=""
+          aria-hidden="true"
+          width={96}
+          height={96}
+          className="pointer-events-none select-none absolute -top-14 right-3 w-24 h-auto drop-shadow-md"
+        />
         <div className="flex flex-col items-center mb-8">
           <div className="relative w-16 h-16 rounded-2xl bg-primary-container flex items-center justify-center shadow-fab">
             <Icon name="inventory_2" className="text-tertiary-fixed-dim text-3xl" filled />

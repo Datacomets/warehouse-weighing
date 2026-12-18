@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
+import { AppExtras } from "@/components/AppExtras";
 
 export const metadata: Metadata = {
   title: "COMETS GR — Goods Receiving",
@@ -21,7 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <AppExtras />
+      </body>
     </html>
   );
 }

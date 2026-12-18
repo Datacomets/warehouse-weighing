@@ -119,7 +119,12 @@ export default async function HomePage({
           )}
           {(docs || []).length === 0 && (
             <div className="card text-center text-outline py-12 flex flex-col items-center gap-3">
-              <Icon name="folder_open" className="text-4xl" />
+              {q ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/mascot/think.webp" alt="" aria-hidden="true" width={120} height={120} className="w-28 h-auto" />
+              ) : (
+                <Icon name="folder_open" className="text-4xl" />
+              )}
               <p className="text-sm">{q ? "ไม่พบใบงานที่ตรงกับคำค้นหา" : "ยังไม่มีเอกสารในหมวดนี้"}</p>
               {!q && tab !== "completed" && (
                 <Link
