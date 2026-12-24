@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Profile, UserRole } from "@/lib/types";
 import { Field } from "@/components/Field";
 import { Icon } from "@/components/Icon";
+import { empCodeToEmail, isValidEmpCode, normalizeEmpCode } from "@/lib/empCode";
 
 const ROLES: { value: UserRole; label: string }[] = [
   { value: "operator", label: "พนักงาน" },
@@ -21,7 +22,7 @@ export function UsersAdmin({ users }: { users: Profile[] }) {
   const [list, setList] = useState(users);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState({
-    email: "",
+    emp_code: "",
     password: "",
     full_name: "",
     role: "operator" as UserRole,
@@ -30,12 +31,19 @@ export function UsersAdmin({ users }: { users: Profile[] }) {
   const [saving, setSaving] = useState(false);
 
   async function createUser() {
-    setSaving(true);
     setErr(null);
+    // ล็อกอินด้วยรหัสพนักงาน: บัญชีต้องเป็น <รหัสพนักงาน>@comets.local (เหมือนหน้าล็อกอิน)
+    const code = normalizeEmpCode(draft.emp_code);
+    if (!isValidEmpCode(code)) {
+      setErr("รหัสพนักงานไม่ถูกต้อง (ตัวอักษร/ตัวเลข ไม่มีเว้นวรรค)");
+      return;
+    }
+    setSaving(true);
+    const { emp_code: _code, ...rest } = draft;
     const res = await fetch("/api/users", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(draft),
+      body: JSON.stringify({ ...rest, email: empCodeToEmail(code) }),
     });
     const json = await res.json();
     setSaving(false);
@@ -44,7 +52,7 @@ export function UsersAdmin({ users }: { users: Profile[] }) {
       return;
     }
     setOpen(false);
-    setDraft({ email: "", password: "", full_name: "", role: "operator" });
+    setDraft({ emp_code: "", password: "", full_name: "", role: "operator" });
     router.refresh();
   }
 
@@ -66,11 +74,13 @@ export function UsersAdmin({ users }: { users: Profile[] }) {
 
       {open && (
         <div className="card flex flex-col gap-3 border-l-4 border-primary-container">
-          <Field label="อีเมล" required>
+          <Field label="รหัสพนักงาน" required>
             <input
-              type="email"
-              value={draft.email}
-              onChange={(e) => setDraft({ ...draft, email: e.target.value })}
+              value={draft.emp_code}
+              onChange={(e) => setDraft({ ...draft, emp_code: e.target.value })}
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="เช่น 10283 (ใช้ล็อกอิน)"
               className="input-base"
             />
           </Field>
