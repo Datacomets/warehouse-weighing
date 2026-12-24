@@ -8,7 +8,7 @@ import { fmt, fmtDate, fmtDateTime, leadTimeText, stats } from "@/lib/stats";
 import { SapEntryForm } from "./SapEntryForm";
 import { UnlockButton } from "./UnlockButton";
 import { ISSUE_TYPES } from "@/lib/mock-erp";
-import { canAccessAdminQueue } from "@/lib/permissions";
+import { canAccessAdminQueue, isSapWorker } from "@/lib/permissions";
 import { canEditDocumentData } from "@/lib/workflow";
 import { cancelReasonText } from "@/lib/cancelDocs";
 import { clsx } from "clsx";
@@ -52,9 +52,9 @@ const HEADER_FIELD_LABEL: Record<string, string> = {
 };
 
 export default async function AdminDocPage({ params }: { params: { id: string } }) {
-  const { profile } = await getCurrentUserAndProfile();
+  const { user, profile } = await getCurrentUserAndProfile();
   if (!profile) redirect("/login");
-  if (!canAccessAdminQueue(profile.role)) redirect("/home");
+  if (!canAccessAdminQueue(profile.role, isSapWorker(user))) redirect("/home");
 
   const supabase = createClient();
   const [

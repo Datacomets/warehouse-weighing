@@ -5,7 +5,7 @@ import { TopAppBar } from "@/components/TopAppBar";
 import { BottomNav } from "@/components/BottomNav";
 import { Icon } from "@/components/Icon";
 import { ReportForm, type ReportOptions } from "./ReportForm";
-import { canAccessAdminQueue } from "@/lib/permissions";
+import { canAccessAdminQueue, isSapWorker } from "@/lib/permissions";
 import { COL_BY_KEY, fetchReportRows, filterPairs, fmtCell, parseFilters, reportFileBase, summarize, toQuery, toSP } from "@/lib/report";
 import { countPhotos, fetchDocPhotos, issuePhotos, issueText, productPhotos, thumbUrl } from "@/lib/reportPhotos";
 import type { ExportInfo } from "./ExportPanel";
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 const PREVIEW = 50;
 
 export default async function ReportPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
-  const { profile } = await getCurrentUserAndProfile();
+  const { user, profile } = await getCurrentUserAndProfile();
   if (!profile) redirect("/login");
   if (profile.role === "operator") redirect("/home");
 
@@ -66,7 +66,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Recor
     })),
   };
   const showProd = f.pphoto !== "none";
-  const docHref = (id: string) => (canAccessAdminQueue(profile.role) ? `/admin/${id}` : `/doc/${id}/header`);
+  const docHref = (id: string) => (canAccessAdminQueue(profile.role, isSapWorker(user)) ? `/admin/${id}` : `/doc/${id}/header`);
 
   return (
     <>

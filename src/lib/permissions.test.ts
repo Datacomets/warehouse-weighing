@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { UserRole } from "./types";
 import {
   canAccessAdminQueue,
+  isSapWorker,
   canAccessTeam,
   canAccessItemMaster,
   canAccessDashboard,
@@ -105,5 +106,15 @@ describe("admin_wh (AdminWH) — same access as manager", () => {
   });
   it("lands on the dashboard like a manager", () => {
     expect(homeRouteFor("admin_wh")).toBe("/dashboard");
+  });
+});
+
+describe("per-person SAP rights (app_metadata.sap_worker)", () => {
+  it("lets manager / admin_wh open the SAP queue only when flagged", () => {
+    expect(canAccessAdminQueue("manager", isSapWorker({ app_metadata: { sap_worker: true } }))).toBe(true);
+    expect(canAccessAdminQueue("admin_wh", isSapWorker({ app_metadata: { sap_worker: true } }))).toBe(true);
+    expect(canAccessAdminQueue("manager", isSapWorker({ app_metadata: {} }))).toBe(false);
+    expect(canAccessAdminQueue("admin_wh", isSapWorker(null))).toBe(false);
+    expect(isSapWorker({ app_metadata: { sap_worker: "true" } })).toBe(false);
   });
 });

@@ -11,8 +11,17 @@ export const ITEM_MASTER_ROLES: readonly UserRole[] = ["admin", "admin_sap"];
 export const DASHBOARD_ROLES: readonly UserRole[] = ["qc", "manager", "admin_wh", "admin_sap", "admin"];
 export const EXPORT_REPORT_ROLES: readonly UserRole[] = ["admin", "admin_sap", "admin_wh", "manager"];
 
-export function canAccessAdminQueue(role: UserRole): boolean {
-  return ADMIN_QUEUE_ROLES.includes(role);
+/**
+ * sapWorker = สิทธิ์งาน SAP รายคน โดยไม่เปลี่ยน Role (เช่น Admin WH / Manager ที่รับเข้า SAP ได้)
+ * ตั้งใน Supabase: auth.users.app_metadata.sap_worker = true (ผู้ใช้แก้เองไม่ได้)
+ */
+export function canAccessAdminQueue(role: UserRole, sapWorker = false): boolean {
+  return sapWorker || ADMIN_QUEUE_ROLES.includes(role);
+}
+
+/** อ่านสิทธิ์งาน SAP รายคนจาก app_metadata ของผู้ใช้ที่ล็อกอิน */
+export function isSapWorker(user: { app_metadata?: Record<string, unknown> } | null | undefined): boolean {
+  return user?.app_metadata?.sap_worker === true;
 }
 
 export function canAccessTeam(role: UserRole): boolean {

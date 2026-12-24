@@ -6,6 +6,7 @@ import { Icon } from "./Icon";
 import { clsx } from "clsx";
 import type { UserRole } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
+import { isSapWorker } from "@/lib/permissions";
 
 /** Cached per page load — whether the signed-in user may open /logs (log_viewers). */
 let logViewerCache: Promise<boolean> | null = null;
@@ -22,12 +23,23 @@ function checkLogViewer(): Promise<boolean> {
   return logViewerCache;
 }
 
+/** Cached per page load — per-person SAP rights (app_metadata.sap_worker) without changing role. */
+let sapWorkerCache: Promise<boolean> | null = null;
+function checkSapWorker(): Promise<boolean> {
+  if (!sapWorkerCache) {
+    sapWorkerCache = createClient().auth.getSession().then(({ data }) => isSapWorker(data.session?.user));
+  }
+  return sapWorkerCache;
+}
+
 export function BottomNav({ role }: { role: UserRole }) {
   const path = usePathname();
   const [canLog, setCanLog] = useState(false);
+  const [canSap, setCanSap] = useState(false);
   useEffect(() => {
     let alive = true;
     checkLogViewer().then((ok) => alive && setCanLog(ok));
+    checkSapWorker().then((ok) => alive && setCanSap(ok));
     return () => {
       alive = false;
     };
@@ -68,6 +80,8 @@ export function BottomNav({ role }: { role: UserRole }) {
       { href: "/profile", icon: "person", label: "โปรไฟล์" },
     ];
   }
+  // สิทธิ์งาน SAP รายคน → เพิ่มแท็บ "งาน SAP" ไว้หน้าสุด ถ้ายังไม่มี
+  if (canSap && !items.some((i) => i.href === "/admin")) items.unshift({ href: "/admin", icon: "task_alt", label: "งาน SAP" });
   if (role !== "operator") items.splice(items.length - 1, 0, { href: "/report", icon: "summarize", label: "Report" });
   if (canLog) items.splice(items.length - 1, 0, { href: "/logs", icon: "history", label: "Log" });
 

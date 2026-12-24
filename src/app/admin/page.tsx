@@ -8,7 +8,7 @@ import { Icon } from "@/components/Icon";
 import { clsx } from "clsx";
 import { startOfDayTH, endOfDayTH } from "@/lib/dateUtils";
 import { logger } from "@/lib/logger";
-import { canAccessAdminQueue } from "@/lib/permissions";
+import { canAccessAdminQueue, isSapWorker } from "@/lib/permissions";
 import { ExportFab } from "@/components/ExportFab";
 
 type Tab = "pending" | "working" | "done_today" | "all";
@@ -18,9 +18,9 @@ export default async function AdminPage({
 }: {
   searchParams: { tab?: string };
 }) {
-  const { profile } = await getCurrentUserAndProfile();
+  const { user, profile } = await getCurrentUserAndProfile();
   if (!profile) redirect("/login");
-  if (!canAccessAdminQueue(profile.role)) redirect("/home");
+  if (!canAccessAdminQueue(profile.role, isSapWorker(user))) redirect("/home");
 
   const tab: Tab =
     searchParams.tab === "working"
